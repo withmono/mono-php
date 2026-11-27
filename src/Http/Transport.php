@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Mono\Http;
+
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\GuzzleException;
+use Mono\Exceptions\APIException;
+use Mono\Exceptions\AuthenticationException;
+use Mono\Exceptions\ConflictException;
+use Mono\Exceptions\MonoException;
+use Mono\Exceptions\NetworkException;
+use Mono\Exceptions\NotFoundException;
+use Mono\Exceptions\PermissionDeniedException;
+use Mono\Exceptions\RateLimitException;
+use Mono\Exceptions\TimeoutException;
+use Mono\Exceptions\ValidationException;
+
+/**
+ * Shared HTTP transport: headers, serialization, requests, responses.
+ *
+ * Requests are never retried automatically.
+ */
+class Transport
+{
+    private ?string $lastRawResponse = null;
+
+    public function __construct(
+        private readonly ClientInterface $client,
+        private readonly string $apiKey,
+        private readonly string $baseURL,
+        private bool $realtime = false,
+    ) {}
+
+    public function setRealtime(bool $realtime): void
+    {
+        $this->realtime = $realtime;
+    }
+
+    public function lastRawResponse(): ?string
+    {
+        return $this->lastRawResponse;
+    }
+
+    /**
+     * Execute a request against the Mono API.
+     *
+     * @param  array<string, string>  $query
+     * @param  array<string, mixed>|null  $body
+     * @return array<string, mixed> the decoded response envelope
+     *
+     * @throws MonoException
+     */
+    public function request(string $method, string $path, array $query = [], ?array $body = null): array
+    {
+        $headers = [
+            'mono-sec-key' => $this->apiKey,
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+        ];
+        if ($this->realtime) {
+            $headers['x-realtime'] = '1';
+        }
+
+        $options = [
+            'headers' => $headers,
+            'http_errors' => false,
+        ];
+        if ($query !== []) {
+            $options['query'] = $query;
+        }
+        if ($body !== null) {
+            $options['json'] = $body;
+        }
+
+        try {
+            $response = $this->client->request($method, $this->baseURL.$path, $options);
+        } catch (ConnectException $e) {
+            // Guzzle 7 reports both connection failures and timeouts as
+            // ConnectException; timeouts carry the cURL "timed out" text.
+            if (str_contains(strtolower($e->getMessage()), 'timed out')) {
+                throw new TimeoutException('request to the Mono API timed out', $e);
+            }
+
+            throw new NetworkException('could not connect to the Mono API', $e);
+        } catch (GuzzleException $e) {
+            throw new NetworkException('request to the Mono API failed', $e);
+        }
+
+        $raw = (string) $response->getBody();
+        $this->lastRawResponse = $raw;
+
+        $decoded = json_decode($raw, true);
+        if (! is_array($decoded)) {
+            $decoded = [];
+        }
+
+        $status = $response->getStatusCode();
+        if ($status >= 400) {
+            throw self::exceptionForStatus(
+                $status,
+                (string) ($decoded['message'] ?? ''),
+                $decoded,
+                $raw,
+            );
+        }
+
+        return $decoded;
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private static function exceptionForStatus(int $status, string $message, array $response, string $raw): MonoException
+    {
+        $message = $message !== '' ? $message : 'Mono API error (HTTP '.$status.')';
+
+        return match (true) {
+            $status === 401 => new AuthenticationException($message, $status, $response, $raw),
+            $status === 403 => new PermissionDeniedException($message, $status, $response, $raw),
+            $status === 404 => new NotFoundException($message, $status, $response, $raw),
+            $status === 409 => new ConflictException($message, $status, $response, $raw),
+            $status === 429 => new RateLimitException($message, $status, $response, $raw),
+            $status === 400 || $status === 422 => new ValidationException($message, $status, $response, $raw),
+            default => new APIException($message, $status, $response, $raw),
+        };
+    }
+}
