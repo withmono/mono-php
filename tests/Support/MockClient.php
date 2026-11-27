@@ -11,6 +11,7 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use Mono\MonoClient;
 use Psr\Http\Message\RequestInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Builds a MonoClient backed by a Guzzle MockHandler (no network).
@@ -25,7 +26,7 @@ final class MockClient
     public MonoClient $client;
 
     /**
-     * @param  array{base_url?: string, timeout?: float, connect_timeout?: float, realtime?: bool}  $options
+     * @param  array{base_url?: string, timeout?: float, connect_timeout?: float, realtime?: bool, logger?: ?LoggerInterface, debug?: bool}  $options
      */
     public function __construct(string $apiKey = 'test-key-123', array $options = [])
     {

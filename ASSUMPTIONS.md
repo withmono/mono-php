@@ -10,6 +10,15 @@ keyed with the shared webhook secret and compares it, constant-time and
 case-insensitively, to the value of the `mono-webhook-secret` header. Confirm
 against the published webhook guide.
 
+## Webhook event envelope
+
+`Webhook::parseEvent` assumes deliveries carry a top-level `event` field
+(falling back to `type`) naming the event, plus a `data` object with the
+payload. Parsing is defensive: a missing event name becomes an empty string,
+and a missing or non-object `data` becomes an empty array, so malformed or
+future envelope shapes degrade gracefully instead of throwing (only invalid
+JSON throws). Confirm against the published webhook guide.
+
 ## `x-realtime` header
 
 `'realtime' => true` (or `MonoClient::setRealtime(true)`) sends

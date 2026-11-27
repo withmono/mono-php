@@ -140,6 +140,32 @@ Requests are **never retried automatically** — in particular, mutating
 payment operations are not retried, so the SDK cannot create duplicate
 transactions.
 
+## Logging
+
+Pass any [PSR-3](https://www.php-fig.org/psr/psr-3) logger via the `logger`
+option to log every completed request at `info` level (method, path, status,
+duration in ms, response size). Enable `debug` to additionally log the raw
+request and response bodies at `debug` level. Transport-level failures
+(connection errors, timeouts) are logged at `error` level.
+
+```php
+use Mono\MonoClient;
+use Psr\Log\LoggerInterface; // e.g. Monolog, or any PSR-3 implementation
+
+$mono = new MonoClient('your-mono-sec-key', [
+    'logger' => $psr3Logger, // ?Psr\Log\LoggerInterface, default null (no logging)
+    'debug' => true,         // also log raw request/response bodies
+]);
+```
+
+**Redaction guarantee:** the `mono-sec-key` value can never appear in any log
+entry. The SDK never logs request headers — only method, path, status,
+duration, size, and (in debug mode) the raw bodies. The API key travels only
+in the `mono-sec-key` header, so it cannot leak into the logs. Logging is
+best-effort: it never alters request behavior and never throws.
+
+When no logger is configured (the default), nothing is logged.
+
 ## Webhooks
 
 Verify webhook deliveries using your webhook secret and the
@@ -157,6 +183,43 @@ if (!Webhook::verifySignature($payload, 'your-webhook-secret', $signature)) {
 }
 // process the event
 ```
+
+### Parsing and routing events
+
+Deliveries are parsed with `Webhook::parseEvent()`, which returns a
+`Mono\WebhookEvent` with `event` (the event name, from the top-level
+`event` field, falling back to `type`), `data` (the payload object, or `[]`
+when absent) and `raw` (the full raw payload). Invalid JSON throws
+`InvalidArgumentException`.
+
+`Mono\WebhookDispatcher` verifies, parses and routes in one step:
+
+```php
+use Mono\WebhookDispatcher;
+use Mono\WebhookEvent;
+
+$dispatcher = (new WebhookDispatcher)
+    ->register('payment.completed', function (WebhookEvent $event) {
+        // $event->data holds the payload
+    })
+    ->register('customer.created', function (WebhookEvent $event) {
+        // ...
+    });
+
+$payload = file_get_contents('php://input');
+$signature = $_SERVER['HTTP_MONO_WEBHOOK_SECRET'] ?? '';
+
+$event = $dispatcher->handle($payload, 'your-webhook-secret', $signature);
+if ($event === null) {
+    http_response_code(400); // invalid signature
+    exit;
+}
+```
+
+`handle()` returns `null` when the signature is invalid and dispatches
+nothing; otherwise it parses and calls the handler registered for the exact
+event name. Events with no registered handler are parsed and returned
+without error. Handler exceptions propagate to the caller.
 
 ## Testing
 

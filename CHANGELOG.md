@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Debug logging: `MonoClient` accepts a `logger` (any PSR-3
+  `Psr\Log\LoggerInterface`) and a `debug` option. Completed requests are
+  logged at `info` level (method, path, status, `duration_ms`, `bytes`); in
+  debug mode the raw request and response bodies are logged at `debug`
+  level. Transport-level failures are logged at `error` level. Request
+  headers are never logged, so the `mono-sec-key` value can never appear in
+  any log entry. Adds the `psr/log` dependency (interface-only).
+- Webhook event parsing and dispatch: `Webhook::parseEvent()` returns a
+  `Mono\WebhookEvent` (`event`, `data`, `raw`), parsed defensively from the
+  top-level `event` (or `type`) field and `data` object. New
+  `Mono\WebhookDispatcher` with `register()`, `dispatch()` and `handle()`
+  (verify + parse + route).
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

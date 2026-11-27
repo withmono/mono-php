@@ -19,6 +19,7 @@ use Mono\Resources\Payments;
 use Mono\Resources\Prove;
 use Mono\Resources\Telco;
 use Mono\Resources\WhatsAppPayments;
+use Psr\Log\LoggerInterface;
 
 /**
  * Main Mono API client.
@@ -68,6 +69,8 @@ final class MonoClient
      *     timeout?: float,
      *     connect_timeout?: float,
      *     realtime?: bool,
+     *     logger?: ?LoggerInterface,
+     *     debug?: bool,
      * } $options
      */
     public function __construct(
@@ -83,6 +86,9 @@ final class MonoClient
         $timeout = (float) ($options['timeout'] ?? 30.0);
         $connectTimeout = (float) ($options['connect_timeout'] ?? 10.0);
         $realtime = (bool) ($options['realtime'] ?? false);
+        $logger = $options['logger'] ?? null;
+        $logger = $logger instanceof LoggerInterface ? $logger : null;
+        $debug = (bool) ($options['debug'] ?? false);
 
         $client = $httpClient ?? new Client([
             'timeout' => $timeout,
@@ -90,7 +96,7 @@ final class MonoClient
             'http_errors' => false,
         ]);
 
-        $this->transport = new Transport($client, $apiKey, $baseURL, $realtime);
+        $this->transport = new Transport($client, $apiKey, $baseURL, $realtime, $logger, $debug);
     }
 
     public function customers(): Customers
