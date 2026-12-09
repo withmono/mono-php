@@ -170,19 +170,6 @@ class DirectDebit
     }
 
     /**
-     * Create a mandate (signed mandate API reference, deprecated).
-     *
-     * @deprecated Use createAMandate() instead.
-     *
-     * @param  array<string, mixed>  $params
-     * @return array<string, mixed>
-     */
-    public function signedMandateApiReferenceDeprecated(array $params = []): array
-    {
-        return $this->transport->request('POST', '/v3/payments/mandates', [], $params);
-    }
-
-    /**
      * Toggle the partial sweep setting of a mandate.
      *
      * @return array<string, mixed>

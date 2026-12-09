@@ -63,7 +63,7 @@ Distinct documented operations that share a route are separate methods:
 `initiateRecurringFundRequest`, `initiateAccountLinking` vs
 `accountReauthorisation`, `retrieveAMandate` vs
 `retrieveAMandateViaReference` (the latter sends a `reference` query
-parameter), `createAMandate` vs `signedMandateApiReferenceDeprecated`.
+parameter).
 
 ## Timeout detection
 

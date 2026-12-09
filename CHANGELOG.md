@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Mono\WebhookDispatcher` with `register()`, `dispatch()` and `handle()`
   (verify + parse + route).
 
+### Removed
+
+- `DirectDebit::signedMandateApiReferenceDeprecated()` (deprecated in the API
+  reference; use `DirectDebit::createAMandate()` instead).
+
 ## [0.1.0] - 2026-11-27
 
 ### Added
