@@ -62,9 +62,9 @@ class Enrichment
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public function transactionCategorisation(string $id, array $params): array
+    public function transactionCategorisation(string $id, array $params = []): array
     {
-        return $this->transport->request('POST', '/v2/accounts/'.$id.'/transactions/categorise', [], $params);
+        return $this->transport->request('POST', '/v2/accounts/'.$id.'/transactions/categorise', [], $params === [] ? null : $params);
     }
 
     /**
@@ -84,9 +84,9 @@ class Enrichment
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public function transactionCategorisationUpload(array $params): array
+    public function transactionCategorisationUpload(array $params = []): array
     {
-        return $this->transport->request('POST', '/v2/enrichments/transaction-categorisation', [], $params);
+        return $this->transport->request('POST', '/v2/enrichments/transaction-categorisation', [], $params === [] ? null : $params);
     }
 
     /**
@@ -95,9 +95,9 @@ class Enrichment
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public function transactionMetadata(string $id, array $params): array
+    public function transactionMetadata(string $id, array $params = []): array
     {
-        return $this->transport->request('POST', '/v2/accounts/'.$id.'/transactions/metadata', [], $params);
+        return $this->transport->request('POST', '/v2/accounts/'.$id.'/transactions/metadata', [], $params === [] ? null : $params);
     }
 
     /**
@@ -117,8 +117,8 @@ class Enrichment
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public function transactionMetadataUpload(array $params): array
+    public function transactionMetadataUpload(array $params = []): array
     {
-        return $this->transport->request('POST', '/v2/enrichments/transaction-metadata', [], $params);
+        return $this->transport->request('POST', '/v2/enrichments/transaction-metadata', [], $params === [] ? null : $params);
     }
 }
