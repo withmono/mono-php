@@ -17,11 +17,17 @@ class Prove
      * Blacklist a customer from data sharing.
      *
      * @param  array<string, mixed>  $params
+     * @param  array<string, string>  $query
      * @return array<string, mixed>
      */
-    public function blacklistCustomer(array $params = []): array
+    public function blacklistCustomer(array $params = [], array $query = []): array
     {
-        return $this->transport->request('POST', '/v1/prove/customers/blacklist', [], $params);
+        if (isset($params['output']) && is_string($params['output']) && ! isset($query['output'])) {
+            $query['output'] = $params['output'];
+            unset($params['output']);
+        }
+
+        return $this->transport->request('POST', '/v1/prove/customers/blacklist', $query, $params);
     }
 
     /**
@@ -70,10 +76,16 @@ class Prove
      * Whitelist a customer for data sharing.
      *
      * @param  array<string, mixed>  $params
+     * @param  array<string, string>  $query
      * @return array<string, mixed>
      */
-    public function whitelistCustomer(array $params = []): array
+    public function whitelistCustomer(array $params = [], array $query = []): array
     {
-        return $this->transport->request('POST', '/v1/prove/customers/whitelist', [], $params);
+        if (isset($params['output']) && is_string($params['output']) && ! isset($query['output'])) {
+            $query['output'] = $params['output'];
+            unset($params['output']);
+        }
+
+        return $this->transport->request('POST', '/v1/prove/customers/whitelist', $query, $params);
     }
 }

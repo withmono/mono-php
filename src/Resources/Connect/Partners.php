@@ -74,8 +74,8 @@ class Partners
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public function retrieveSandboxCredentials(array $params): array
+    public function retrieveSandboxCredentials(array $params = []): array
     {
-        return $this->transport->request('POST', '/v2/connect/sandbox', [], $params);
+        return $this->transport->request('POST', '/v2/connect/sandbox', [], $params === [] ? null : $params);
     }
 }
