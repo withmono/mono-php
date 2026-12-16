@@ -3,6 +3,12 @@
     "description": "Official PHP SDK for the Mono payments API",
     "type": "library",
     "license": "MIT",
+    "authors": [
+        {
+            "name": "Mono",
+            "homepage": "https://mono.co"
+        }
+    ],
     "keywords": [
         "mono",
         "withmono",
