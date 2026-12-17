@@ -9,6 +9,11 @@
             "homepage": "https://mono.co"
         }
     ],
+    "homepage": "https://mono.co",
+    "support": {
+        "issues": "https://github.com/withmono/mono-php/issues",
+        "source": "https://github.com/withmono/mono-php"
+    },
     "keywords": [
         "mono",
         "withmono",
