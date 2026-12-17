@@ -13,12 +13,17 @@ class Bvn
     /**
      * Fetch BVN details.
      *
+     * If `session_id` is passed in `$params`, it is stripped from the body and
+     * sent as the `x-session-id` header unless `$sessionId` is supplied.
+     *
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public function fetchBvnDetails(array $params = []): array
+    public function fetchBvnDetails(array $params = [], ?string $sessionId = null): array
     {
-        return $this->transport->request('POST', '/v3/lookup/bvn/details', [], $params);
+        $headers = $this->extractSessionHeader($params, $sessionId);
+
+        return $this->transport->request('POST', '/v3/lookup/bvn/details', [], $params, $headers);
     }
 
     /**
@@ -44,13 +49,35 @@ class Bvn
     }
 
     /**
-     * Verify a BVN OTP.
+     * Request delivery of the BVN OTP.
+     *
+     * If `session_id` is passed in `$params`, it is stripped from the body and
+     * sent as the `x-session-id` header unless `$sessionId` is supplied.
      *
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public function verifyBvnOtp(array $params = []): array
+    public function verifyBvnOtp(array $params = [], ?string $sessionId = null): array
     {
-        return $this->transport->request('POST', '/v3/lookup/bvn/verify', [], $params);
+        $headers = $this->extractSessionHeader($params, $sessionId);
+
+        return $this->transport->request('POST', '/v3/lookup/bvn/verify', [], $params, $headers);
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return array<string, string>
+     */
+    private function extractSessionHeader(array &$params, ?string $sessionId): array
+    {
+        if (isset($params['session_id']) && is_string($params['session_id'])) {
+            $sessionId ??= $params['session_id'];
+            unset($params['session_id']);
+        }
+        if ($sessionId !== null && $sessionId !== '') {
+            return ['x-session-id' => $sessionId];
+        }
+
+        return [];
     }
 }

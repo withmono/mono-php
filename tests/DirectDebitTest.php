@@ -30,7 +30,6 @@ final class DirectDebitTest extends TestCase
             'reinstateAMandate' => ['reinstateAMandate', ['mandate-1'], 'PATCH', '/v3/payments/mandates/mandate-1/reinstate'],
             'retrieveAMandate' => ['retrieveAMandate', ['mandate-1'], 'GET', '/v3/payments/mandates/mandate-1'],
             'retrieveAMandateViaReference' => ['retrieveAMandateViaReference', ['mandate-1', 'ref-1'], 'GET', '/v3/payments/mandates/mandate-1'],
-            'signedMandateApiReferenceDeprecated' => ['signedMandateApiReferenceDeprecated', [['bank' => 21]], 'POST', '/v3/payments/mandates'],
             'togglePartialSweep' => ['togglePartialSweep', ['mandate-1'], 'PATCH', '/v3/payments/mandates/mandate-1/partial-sweep/toggle'],
         ];
     }

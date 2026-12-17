@@ -3,6 +3,17 @@
     "description": "Official PHP SDK for the Mono payments API",
     "type": "library",
     "license": "MIT",
+    "authors": [
+        {
+            "name": "Mono",
+            "homepage": "https://mono.co"
+        }
+    ],
+    "homepage": "https://mono.co",
+    "support": {
+        "issues": "https://github.com/withmono/mono-php/issues",
+        "source": "https://github.com/withmono/mono-php"
+    },
     "keywords": [
         "mono",
         "withmono",
@@ -19,7 +30,7 @@
     "require-dev": {
         "phpunit/phpunit": "^10.5",
         "phpstan/phpstan": "^1.12",
-        "laravel/pint": "^1.14"
+        "laravel/pint": "^1.14 <1.21"
     },
     "autoload": {
         "psr-4": {

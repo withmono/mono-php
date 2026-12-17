@@ -60,11 +60,12 @@ class Transport
      *
      * @param  array<string, string>  $query
      * @param  array<string, mixed>|null  $body
+     * @param  array<string, string>  $extraHeaders
      * @return array<string, mixed> the decoded response envelope
      *
      * @throws MonoException
      */
-    public function request(string $method, string $path, array $query = [], ?array $body = null): array
+    public function request(string $method, string $path, array $query = [], ?array $body = null, array $extraHeaders = []): array
     {
         $headers = [
             'mono-sec-key' => $this->apiKey,
@@ -73,6 +74,9 @@ class Transport
         ];
         if ($this->realtime) {
             $headers['x-realtime'] = '1';
+        }
+        foreach ($extraHeaders as $key => $value) {
+            $headers[$key] = $value;
         }
 
         $options = [
